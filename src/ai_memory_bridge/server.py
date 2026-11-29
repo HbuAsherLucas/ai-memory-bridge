@@ -14,6 +14,7 @@ HTML_PAGE = r"""<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ai-memory-bridge</title>
+<link rel="icon" type="image/jpeg" href="/logo.jpg">
 <style>
   :root[data-theme="light"] {
     --bg: #ffffff;
@@ -75,10 +76,10 @@ HTML_PAGE = r"""<!doctype html>
   }
   .brand { font-weight: 700; font-size: 15px; display: flex; align-items: center; gap: 9px; }
   .brand-badge {
-    width: 26px; height: 26px; border-radius: 7px;
-    background: var(--accent); color: #fff;
-    display: grid; place-items: center; font-size: 13px; font-weight: 700;
+    width: 30px; height: 30px; border-radius: 7px; overflow: hidden;
+    border: 1px solid var(--border); box-shadow: var(--shadow); flex-shrink: 0;
   }
+  .brand-badge img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .head-right { display: flex; align-items: center; gap: 8px; }
   .grid { flex: 1; display: grid; grid-template-columns: 1.2fr 1fr; min-height: 0; }
   .pane { padding: 24px 28px; overflow-y: auto; border-right: 1px solid var(--border); }
@@ -152,7 +153,7 @@ HTML_PAGE = r"""<!doctype html>
 </head>
 <body>
 <header>
-  <div class="brand"><span class="brand-badge">M</span><span>ai-memory-bridge</span></div>
+  <div class="brand"><span class="brand-badge"><img src="/logo.jpg" alt="ai-memory-bridge"></span><span>ai-memory-bridge</span></div>
   <div class="head-right">
     <a class="btn" href="/api/backup" download="memories.json" id="backupBtn">备份 JSON</a>
     <button class="btn" id="langBtn">EN</button>
@@ -178,9 +179,15 @@ HTML_PAGE = r"""<!doctype html>
     <div class="bar" style="margin-top:0">
       <div class="tabs" id="targetTabs" style="margin:0">
         <button class="tab active" data-t="chatgpt">ChatGPT</button>
-        <button class="tab" data-t="claude">Claude XML</button>
+        <button class="tab" data-t="claude">Claude</button>
         <button class="tab" data-t="gemini">Gemini</button>
         <button class="tab" data-t="deepseek">DeepSeek</button>
+        <button class="tab" data-t="grok">Grok</button>
+        <button class="tab" data-t="kimi">Kimi</button>
+        <button class="tab" data-t="qwen">Qwen</button>
+        <button class="tab" data-t="perplexity">Perplexity</button>
+        <button class="tab" data-t="cursor">Cursor</button>
+        <button class="tab" data-t="codex">Codex</button>
       </div>
       <div style="display:flex;gap:6px">
         <button class="btn primary" id="copyBtn">复制文本</button>
@@ -356,6 +363,12 @@ def serve_studio(store_path: Path, host: str = "127.0.0.1", port: int = 8766) ->
             qs = parse_qs(parsed.query)
             if parsed.path == "/":
                 self._send(200, HTML_PAGE.encode("utf-8"), "text/html; charset=utf-8")
+            elif parsed.path == "/logo.jpg":
+                logo_file = Path(__file__).with_name("logo.jpg")
+                if logo_file.exists():
+                    self._send(200, logo_file.read_bytes(), "image/jpeg")
+                else:
+                    self._send(404, b"", "text/plain")
             elif parsed.path == "/api/memories":
                 items = [
                     {"id": m.id, "category": m.category, "text": m.text, "source": m.source}
@@ -367,7 +380,8 @@ def serve_studio(store_path: Path, host: str = "127.0.0.1", port: int = 8766) ->
                 self._send(200, raw, "application/json")
             elif parsed.path == "/api/export":
                 target = qs.get("target", ["chatgpt"])[0]
-                if target not in ("chatgpt", "claude", "gemini", "deepseek"):
+                valid = ("chatgpt", "claude", "gemini", "deepseek", "grok", "kimi", "qwen", "perplexity", "cursor", "codex")
+                if target not in valid:
                     self._send(400, b"Invalid target", "text/plain")
                     return
                 txt = export_for_provider(load_store(store_path), target)

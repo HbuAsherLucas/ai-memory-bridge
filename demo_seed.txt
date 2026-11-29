@@ -1,0 +1,5 @@
+﻿- I am a Python developer building local-first open-source AI tools.
+- Keep responses concise, direct, and backed by runnable code examples.
+- Prefer zero-dependency standard library solutions whenever possible.
+- Never write large files or caches to the C: drive; always use E:\AI.
+- Respond in Chinese for explanations, English for code and GitHub docs.

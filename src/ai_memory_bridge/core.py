@@ -128,8 +128,15 @@ def export_for_provider(items: list[MemoryItem], target: str) -> str:
                     lines.append(f"- [{labels[cat]}] {m.text}")
         return "\n".join(lines) + "\n"
 
-    if target == "deepseek":
-        lines = ["# Personal Preferences (DeepSeek / Generic System Prompt)", ""]
+    if target in ("deepseek", "grok", "kimi", "qwen", "perplexity"):
+        titles = {
+            "deepseek": "Personal Preferences (DeepSeek)",
+            "grok": "Custom Instructions (Grok)",
+            "kimi": "个人偏好与指令 (Kimi / Moonshot)",
+            "qwen": "个人偏好与指令 (Qwen / 通义千问)",
+            "perplexity": "AI Profile (Perplexity)",
+        }
+        lines = [f"# {titles[target]}", ""]
         for cat in order:
             if cat in grouped:
                 lines.append(f"## {labels[cat]}")
@@ -137,5 +144,16 @@ def export_for_provider(items: list[MemoryItem], target: str) -> str:
                     lines.append(f"- {m.text}")
                 lines.append("")
         return "\n".join(lines).rstrip() + "\n"
+
+    if target in ("cursor", "codex"):
+        header = "---\ndescription: Personal user preferences\nalwaysApply: true\n---\n\n" if target == "cursor" else "# AGENTS.md — Personal Preferences\n\n"
+        lines = []
+        for cat in order:
+            if cat in grouped:
+                lines.append(f"## {labels[cat]}")
+                for m in grouped[cat]:
+                    lines.append(f"- {m.text}")
+                lines.append("")
+        return header + "\n".join(lines).rstrip() + "\n"
 
     raise ValueError(f"Unsupported target: {target}")

@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "updated_at": "2026-11-29T03:28:02Z",
+  "memories": [
+    {
+      "id": "dde9f0fe1c",
+      "category": "profile",
+      "text": "﻿- I am a Python developer building local-first open-source AI tools.",
+      "tags": [],
+      "source": "chatgpt",
+      "updated_at": "2026-11-29T03:28:02Z"
+    },
+    {
+      "id": "c36956c5e6",
+      "category": "style",
+      "text": "Keep responses concise, direct, and backed by runnable code examples.",
+      "tags": [],
+      "source": "chatgpt",
+      "updated_at": "2026-11-29T03:28:02Z"
+    },
+    {
+      "id": "12265242d3",
+      "category": "constraints",
+      "text": "Prefer zero-dependency standard library solutions whenever possible.",
+      "tags": [],
+      "source": "chatgpt",
+      "updated_at": "2026-11-29T03:28:02Z"
+    },
+    {
+      "id": "2bd5dab6ea",
+      "category": "constraints",
+      "text": "Never write large files or caches to the C: drive; always use E:\\AI.",
+      "tags": [],
+      "source": "chatgpt",
+      "updated_at": "2026-11-29T03:28:02Z"
+    },
+    {
+      "id": "9af8cfb922",
+      "category": "context",
+      "text": "Respond in Chinese for explanations, English for code and GitHub docs.",
+      "tags": [],
+      "source": "chatgpt",
+      "updated_at": "2026-11-29T03:28:02Z"
+    }
+  ]
+}
