@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ai-memory-bridge"
-version = "0.2.0"
+version = "0.3.0"
 description = "Portable personal AI memory & custom instructions vault across ChatGPT, Claude, and Gemini."
 readme = "README.md"
 license = "MIT"

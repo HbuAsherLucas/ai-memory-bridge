@@ -1,4 +1,4 @@
-"""Zero-dependency calm editorial Web Studio for ai-memory-bridge."""
+"""Zero-dependency local Web Studio for ai-memory-bridge (v0.3.0)."""
 from __future__ import annotations
 
 import json
@@ -16,176 +16,123 @@ HTML_PAGE = r"""<!doctype html>
 <title>ai-memory-bridge</title>
 <style>
   :root[data-theme="light"] {
-    --bg: #ffffff;
-    --sidebar: #f7f6f3;
-    --hover: #efefeb;
-    --active: #e7e5de;
-    --border: #e6e4dd;
-    --border-strong: #cfccc2;
-    --ink: #1f1e1b;
-    --ink-2: #57534e;
-    --ink-3: #8c877d;
-    --code-bg: #f4f3ef;
-    --btn-bg: #1f1e1b;
-    --btn-ink: #ffffff;
+    --canvas: #ffffff;
+    --panel: #f4f6f9;
+    --hover: #e9eef5;
+    --selected: #dfe7f2;
+    --border: #e2e8f0;
+    --border-strong: #cbd5e1;
+    --ink: #0f172a;
+    --ink-2: #475569;
+    --ink-3: #64748b;
+    --accent: #0f766e;
+    --accent-hover: #115e59;
+    --warn: #b45309;
   }
   :root[data-theme="dark"] {
-    --bg: #161615;
-    --sidebar: #1c1c1a;
-    --hover: #252522;
-    --active: #2e2e2a;
-    --border: #2c2c28;
-    --border-strong: #40403a;
-    --ink: #ecebe6;
-    --ink-2: #a8a69e;
-    --ink-3: #737169;
-    --code-bg: #1e1e1c;
-    --btn-bg: #ecebe6;
-    --btn-ink: #161615;
+    --canvas: #0f1419;
+    --panel: #151c24;
+    --hover: #1d2733;
+    --selected: #233140;
+    --border: #253140;
+    --border-strong: #334155;
+    --ink: #f1f5f9;
+    --ink-2: #94a3b8;
+    --ink-3: #64748b;
+    --accent: #14b8a6;
+    --accent-hover: #2dd4bf;
+    --warn: #f59e0b;
   }
   * { box-sizing: border-box; }
   html, body { height: 100%; margin: 0; }
   body {
-    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
-    background: var(--bg);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+    background: var(--canvas);
     color: var(--ink);
     display: flex;
     flex-direction: column;
     font-size: 14px;
     -webkit-font-smoothing: antialiased;
   }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   header {
-    height: 52px;
+    height: 54px;
     padding: 0 24px;
     border-bottom: 1px solid var(--border);
     display: flex;
     align-items: center;
     justify-content: space-between;
-    background: var(--bg);
   }
-  .brand { font-weight: 600; display: flex; align-items: center; gap: 8px; }
-  .mark { width: 8px; height: 8px; border-radius: 2px; background: var(--ink); }
-  .grid {
-    flex: 1;
-    display: grid;
-    grid-template-columns: 1.15fr 1fr;
-    min-height: 0;
-  }
-  .pane {
-    padding: 24px 28px;
-    overflow-y: auto;
-    border-right: 1px solid var(--border);
-  }
-  .pane:last-child { border-right: none; background: var(--sidebar); }
-  h2 {
-    margin: 0 0 6px;
-    font-family: Georgia, "Iowan Old Style", serif;
-    font-size: 20px;
-    font-weight: 600;
-  }
-  .sub { font-size: 12.5px; color: var(--ink-3); margin-bottom: 16px; }
+  .brand { font-weight: 600; font-size: 14.5px; display: flex; align-items: center; gap: 8px; }
+  .brand-dot { width: 9px; height: 9px; border-radius: 3px; background: var(--accent); }
+  .grid { flex: 1; display: grid; grid-template-columns: 1.15fr 1fr; min-height: 0; }
+  .pane { padding: 24px 28px; overflow-y: auto; border-right: 1px solid var(--border); }
+  .pane:last-child { border-right: none; background: var(--panel); }
+  h2 { margin: 0 0 4px; font-size: 18px; font-weight: 600; letter-spacing: -0.015em; }
+  .sub { font-size: 13px; color: var(--ink-3); margin-bottom: 16px; }
   textarea {
-    width: 100%;
-    min-height: 92px;
-    padding: 10px 12px;
-    border-radius: 6px;
-    border: 1px solid var(--border);
-    background: var(--bg);
-    color: var(--ink);
-    font-family: inherit;
-    font-size: 13.5px;
-    resize: vertical;
-    outline: none;
+    width: 100%; min-height: 94px; padding: 10px 12px; border-radius: 8px;
+    border: 1px solid var(--border); background: var(--canvas); color: var(--ink);
+    font-family: inherit; font-size: 13.5px; line-height: 1.5; resize: vertical;
   }
-  textarea:focus { border-color: var(--border-strong); }
   .bar { display: flex; gap: 8px; align-items: center; justify-content: space-between; margin: 10px 0 18px; }
   .btn {
-    border: 1px solid var(--border);
-    background: var(--bg);
-    color: var(--ink);
-    border-radius: 6px;
-    padding: 6px 12px;
-    font-size: 12.5px;
-    font-weight: 500;
-    cursor: pointer;
+    border: 1px solid var(--border); background: var(--canvas); color: var(--ink);
+    border-radius: 7px; padding: 6px 12px; font-size: 12.5px; font-weight: 500; cursor: pointer;
   }
   .btn:hover { background: var(--hover); border-color: var(--border-strong); }
-  .btn.solid { background: var(--btn-bg); color: var(--btn-ink); border-color: var(--btn-bg); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn.primary:hover { background: var(--accent-hover); }
   .tabs { display: flex; gap: 4px; margin-bottom: 14px; flex-wrap: wrap; }
   .tab {
-    border: none;
-    background: transparent;
-    color: var(--ink-2);
-    font-size: 12px;
-    padding: 5px 10px;
-    border-radius: 5px;
-    cursor: pointer;
-    font-weight: 500;
+    border: none; background: transparent; color: var(--ink-2);
+    font-size: 12.5px; padding: 5px 10px; border-radius: 6px; cursor: pointer; font-weight: 500;
   }
   .tab:hover { background: var(--hover); color: var(--ink); }
-  .tab.active { background: var(--active); color: var(--ink); font-weight: 600; }
+  .tab.active { background: var(--selected); color: var(--ink); font-weight: 600; }
   .mem-item {
-    padding: 10px 12px;
-    border-bottom: 1px solid var(--border);
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 12px;
+    padding: 11px 4px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
   }
-  .mem-cat {
-    font-size: 10px;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    color: var(--ink-3);
-    font-weight: 600;
-    margin-bottom: 2px;
-  }
-  .mem-text { font-size: 13.5px; line-height: 1.5; }
+  .mem-cat { font-size: 11.5px; color: var(--ink-3); font-weight: 500; margin-bottom: 2px; text-transform: capitalize; }
+  .mem-text { font-size: 13.5px; line-height: 1.55; }
   .del {
-    border: none;
-    background: transparent;
-    color: var(--ink-3);
-    cursor: pointer;
-    font-size: 12px;
-    padding: 2px 6px;
-    border-radius: 4px;
+    border: none; background: transparent; color: var(--ink-3);
+    cursor: pointer; font-size: 12px; padding: 3px 7px; border-radius: 5px;
   }
   .del:hover { background: var(--hover); color: var(--ink); }
+  .meter-wrap { margin-bottom: 12px; }
+  .meter-row { display: flex; justify-content: space-between; font-size: 12px; color: var(--ink-3); margin-bottom: 4px; font-variant-numeric: tabular-nums; }
+  .meter { height: 4px; border-radius: 99px; background: var(--border); overflow: hidden; }
+  .meter-fill { height: 100%; background: var(--accent); transition: width .15s ease; }
+  .meter-fill.warn { background: var(--warn); }
   pre {
-    margin: 0;
-    padding: 16px;
-    border-radius: 6px;
-    border: 1px solid var(--border);
-    background: var(--bg);
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 12.5px;
-    line-height: 1.6;
-    white-space: pre-wrap;
-    word-break: break-word;
+    margin: 0; padding: 16px; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--canvas); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12.5px; line-height: 1.6; white-space: pre-wrap; word-break: break-word;
   }
-  .meta-count { font-size: 11.5px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
   .toast {
-    position: fixed; bottom: 18px; right: 22px;
-    background: var(--ink); color: var(--bg);
-    padding: 8px 14px; border-radius: 6px; font-size: 12.5px;
-    opacity: 0; transform: translateY(6px); transition: all .18s ease; pointer-events: none;
+    position: fixed; bottom: 18px; right: 22px; background: var(--ink); color: var(--canvas);
+    padding: 8px 14px; border-radius: 7px; font-size: 12.5px;
+    opacity: 0; transform: translateY(6px); transition: all .16s ease; pointer-events: none;
   }
   .toast.show { opacity: 1; transform: translateY(0); }
+  @media (max-width: 820px) { .grid { grid-template-columns: 1fr; } .pane { border-right: none; border-bottom: 1px solid var(--border); } }
 </style>
 </head>
 <body>
 <header>
-  <div class="brand"><span class="mark"></span><span>ai-memory-bridge</span></div>
+  <div class="brand"><span class="brand-dot"></span><span>ai-memory-bridge</span></div>
   <button class="btn" id="themeBtn">Dark</button>
 </header>
 <div class="grid">
   <section class="pane">
-    <h2>Personal AI Memory</h2>
-    <div class="sub">Paste bullet points from ChatGPT, Claude, or Gemini — automatically categorized and deduplicated locally.</div>
+    <h2>Personal memory</h2>
+    <div class="sub">Paste bullet points from ChatGPT, Claude, or Gemini to categorize and deduplicate locally.</div>
     <textarea id="inputText" placeholder="- I am a Python developer focused on local-first tools.&#10;- Keep answers concise with runnable code examples.&#10;- Never write large files to C: drive."></textarea>
     <div class="bar">
-      <span class="meta-count" id="totalCount">0 items</span>
-      <button class="btn solid" id="importBtn">Parse &amp; Add</button>
+      <span class="sub" style="margin:0" id="totalCount">0 memories</span>
+      <button class="btn primary" id="importBtn">Add memories</button>
     </div>
     <div class="tabs" id="catTabs">
       <button class="tab active" data-c="all">All</button>
@@ -198,18 +145,19 @@ HTML_PAGE = r"""<!doctype html>
     <div id="memList"></div>
   </section>
   <section class="pane">
-    <h2>Provider Export</h2>
-    <div class="sub">Ready-to-paste blocks tailored for each platform.</div>
+    <h2>Provider export</h2>
+    <div class="sub">Tailored output ready to paste into each platform's settings.</div>
     <div class="bar" style="margin-top:0">
       <div class="tabs" id="targetTabs" style="margin:0">
         <button class="tab active" data-t="chatgpt">ChatGPT</button>
         <button class="tab" data-t="claude">Claude XML</button>
         <button class="tab" data-t="gemini">Gemini</button>
       </div>
-      <div style="display:flex;align-items:center;gap:10px">
-        <span class="meta-count" id="charCount">0 chars</span>
-        <button class="btn solid" id="copyBtn">Copy</button>
-      </div>
+      <button class="btn primary" id="copyBtn">Copy export</button>
+    </div>
+    <div class="meter-wrap">
+      <div class="meter-row"><span id="meterLabel">ChatGPT custom instructions budget</span><span id="charCount">0 / 1500 chars</span></div>
+      <div class="meter"><div class="meter-fill" id="meterFill" style="width:0%"></div></div>
     </div>
     <pre id="exportPreview"></pre>
   </section>
@@ -221,16 +169,21 @@ function esc(s){ return String(s||'').replace(/[&<>"]/g, c => ({'&':'&amp;','<':
 function toast(m){ const t=document.getElementById('toast'); t.textContent=m; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2000); }
 async function refresh() {
   allItems = await (await fetch('/api/memories')).json();
-  document.getElementById('totalCount').textContent = `${allItems.length} item(s)`;
+  document.getElementById('totalCount').textContent = `${allItems.length} memories`;
   const filtered = activeCat === 'all' ? allItems : allItems.filter(i => i.category === activeCat);
   document.getElementById('memList').innerHTML = filtered.map(i => `
     <div class="mem-item">
       <div><div class="mem-cat">${esc(i.category)}</div><div class="mem-text">${esc(i.text)}</div></div>
       <button class="del" onclick="delItem('${esc(i.id)}')">Remove</button>
-    </div>`).join('') || '<div class="sub" style="padding:20px 0">No memories in this category yet.</div>';
+    </div>`).join('') || '<div class="sub" style="padding:18px 0">No memories saved in this category yet.</div>';
   const txt = await (await fetch(`/api/export?target=${activeTarget}`)).text();
   document.getElementById('exportPreview').textContent = txt;
-  document.getElementById('charCount').textContent = `${txt.length} chars`;
+  const limit = activeTarget === 'chatgpt' ? 1500 : 4000;
+  const pct = Math.min(100, Math.round((txt.length / limit) * 100));
+  document.getElementById('charCount').textContent = `${txt.length} / ${limit} chars`;
+  const fill = document.getElementById('meterFill');
+  fill.style.width = `${pct}%`;
+  fill.classList.toggle('warn', txt.length > limit);
 }
 async function delItem(id) {
   await fetch(`/api/delete?id=${encodeURIComponent(id)}`, { method: 'POST' });
@@ -242,12 +195,12 @@ document.getElementById('importBtn').addEventListener('click', async () => {
   if (!txt) return;
   const r = await (await fetch('/api/import', { method: 'POST', body: txt })).json();
   document.getElementById('inputText').value = '';
-  toast(`Added ${r.added} item(s)`);
+  toast(`Added ${r.added} memories`);
   refresh();
 });
 document.getElementById('copyBtn').addEventListener('click', async () => {
   await navigator.clipboard.writeText(document.getElementById('exportPreview').textContent);
-  toast('Copied to clipboard');
+  toast('Copied');
 });
 document.querySelectorAll('#catTabs .tab').forEach(b => b.addEventListener('click', () => {
   document.querySelectorAll('#catTabs .tab').forEach(x => x.classList.remove('active'));
