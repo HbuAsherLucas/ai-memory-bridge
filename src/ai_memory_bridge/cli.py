@@ -27,8 +27,8 @@ def main(argv: list[str] | None = None) -> int:
 
     sub.add_parser("list", help="List all stored memories grouped by category.")
 
-    p_exp = sub.add_parser("export", help="Export formatted memories for ChatGPT, Claude, or Gemini.")
-    p_exp.add_argument("--target", choices=["chatgpt", "claude", "gemini"], required=True)
+    p_exp = sub.add_parser("export", help="Export formatted memories for ChatGPT, Claude, Gemini, or DeepSeek.")
+    p_exp.add_argument("--target", choices=["chatgpt", "claude", "gemini", "deepseek"], required=True)
     p_exp.add_argument("--out", help="Optional output file path (prints to stdout if omitted).")
 
     p_srv = sub.add_parser("serve", help="Start local calm editorial Web Studio (127.0.0.1:8766).")

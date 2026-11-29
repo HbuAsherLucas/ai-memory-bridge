@@ -128,4 +128,14 @@ def export_for_provider(items: list[MemoryItem], target: str) -> str:
                     lines.append(f"- [{labels[cat]}] {m.text}")
         return "\n".join(lines) + "\n"
 
+    if target == "deepseek":
+        lines = ["# Personal Preferences (DeepSeek / Generic System Prompt)", ""]
+        for cat in order:
+            if cat in grouped:
+                lines.append(f"## {labels[cat]}")
+                for m in grouped[cat]:
+                    lines.append(f"- {m.text}")
+                lines.append("")
+        return "\n".join(lines).rstrip() + "\n"
+
     raise ValueError(f"Unsupported target: {target}")
