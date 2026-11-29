@@ -6,6 +6,7 @@ import sys
 from pathlib import Path
 
 from .core import export_for_provider, load_store, merge_memories, parse_plain_memories, save_store
+from .server import serve_studio
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -29,6 +30,10 @@ def main(argv: list[str] | None = None) -> int:
     p_exp = sub.add_parser("export", help="Export formatted memories for ChatGPT, Claude, or Gemini.")
     p_exp.add_argument("--target", choices=["chatgpt", "claude", "gemini"], required=True)
     p_exp.add_argument("--out", help="Optional output file path (prints to stdout if omitted).")
+
+    p_srv = sub.add_parser("serve", help="Start local calm editorial Web Studio (127.0.0.1:8766).")
+    p_srv.add_argument("--host", default="127.0.0.1")
+    p_srv.add_argument("--port", type=int, default=8766)
 
     args = parser.parse_args(argv)
     store_path = Path(args.store)
@@ -67,6 +72,10 @@ def main(argv: list[str] | None = None) -> int:
             print(f"Exported {len(items)} item(s) for {args.target} -> {args.out}")
         else:
             print(output, end="")
+        return 0
+
+    if args.command == "serve":
+        serve_studio(store_path, host=args.host, port=args.port)
         return 0
 
     return 2
